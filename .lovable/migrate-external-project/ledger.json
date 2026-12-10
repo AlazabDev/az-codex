@@ -7,7 +7,7 @@
       "source": "SvelteKit browser app plus Rust gateway and Codex app-server processes",
       "outcome": "A read-only gateway health screen is implemented. The Svelte workspace and Rust execution service were not migrated; the runtime requires local processes and filesystem access outside the hosted app runtime.",
       "status": "partial_blocked",
-      "next_action": "Keep the original runtime on a self-hosted machine; wait for the user's public HTTPS server address before configuring a check."
+      "next_action": "Keep the original runtime on the user's self-hosted machine at https://codex.alazab.com; the hosted workspace remains limited to read-only health checks."
     },
     {
       "capability": "schema",
@@ -54,7 +54,7 @@
     {
       "capability": "public endpoints",
       "source": "Rust HTTP gateway, credentialed APIs, WebSocket RPC at /ws, health/readiness probes, and owner-only metrics.",
-      "outcome": "The preview checks only GET /healthz and GET /readyz. Authenticated API calls and WebSocket RPC remain on the source host and are not exposed by this app.",
+      "outcome": "The preview checks only GET /healthz and GET /readyz. Both returned HTTP 200 from 84.13.134.80. Browser reads from the local preview are blocked because the responses lack an allowed-origin header. Authenticated API calls and WebSocket RPC remain on the source host and are not exposed by this app.",
       "status": "partial",
       "next_action": "Use only the public HTTPS address the user supplies; do not expose authenticated or mutating endpoints from the hosted preview."
     },
@@ -89,16 +89,16 @@
     {
       "capability": "cutover",
       "source": "Deployment files name codex.alazab.com and configure Nginx to forward to the self-hosted gateway.",
-      "outcome": "No DNS, reverse-proxy, or production service changes made.",
+      "outcome": "The user confirmed https://codex.alazab.com, which resolves to 84.13.134.80. No DNS, reverse-proxy, or production service changes were made.",
       "status": "pending",
-      "next_action": "Confirm the user's server address before changing any connection or cutover settings."
+      "next_action": "No cutover was requested; keep the gateway and its existing production configuration on the self-hosted machine."
     },
     {
       "capability": "verification",
       "source": "Source archive contains frontend, backend, and end-to-end tests but no production credentials or live user exports.",
-      "outcome": "The preview build, focused tests, and mocked health-check flow passed. The source server, sign-in, session data, and Codex actions were not live-verified.",
-      "status": "pending",
-      "next_action": "A real public health check still needs the user's address; live workspace actions remain outside this hosted preview."
+      "outcome": "The preview build, focused tests, and mocked health-check flow passed. Live unauthenticated GET requests to /healthz and /readyz each returned HTTP 200 from 84.13.134.80. The local browser preview cannot read the responses because of CORS; the hosted preview requires a Lovable sign-in unavailable in this project. Sign-in, session data, and Codex actions were not live-verified.",
+      "status": "partial",
+      "next_action": "If live status must display in the browser panel, allow the accessible app origin in the gateway CORS settings and retest both GET probes from the app. Live workspace actions remain outside this hosted preview."
     },
     {
       "capability": "payments",

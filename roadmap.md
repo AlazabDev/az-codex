@@ -1,6 +1,8 @@
 # Migration roadmap
 
 - [x] Build an AZ Codex gateway overview with the source brand, theme switch, and read-only health probes.
-- [ ] Get the public HTTPS address for your Codex server; do not assume the address named in the archive.
-- [x] Verify the preview layout, HTTPS input validation, and mocked health/readiness responses; the live gateway was not contacted.
+- [x] Confirm the user's public HTTPS server address: `https://codex.alazab.com` resolves to `84.13.134.80`.
+- [x] Verify the preview layout, HTTPS input validation, and mocked health/readiness responses.
+- [x] Verify read-only GET requests to `/healthz` and `/readyz`; both returned HTTP 200 from `84.13.134.80`.
+- [ ] If live status should appear in the browser panel, allow the accessible app origin in the gateway's CORS settings; browser reads are currently blocked, and the hosted preview requires a Lovable sign-in unavailable in this project.
 - [x] Record server, account, saved-data, and provider dependencies without claiming the full workspace was migrated.
