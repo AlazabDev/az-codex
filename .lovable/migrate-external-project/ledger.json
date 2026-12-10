@@ -7,7 +7,7 @@
       "source": "SvelteKit browser app plus Rust gateway and Codex app-server processes",
       "outcome": "A read-only gateway health screen is implemented. The Svelte workspace and Rust execution service were not migrated; the runtime requires local processes and filesystem access outside the hosted app runtime.",
       "status": "partial_blocked",
-      "next_action": "Keep the original runtime on a self-hosted machine; the user must confirm which public gateway address the preview should check."
+      "next_action": "Keep the original runtime on a self-hosted machine; wait for the user's public HTTPS server address before configuring a check."
     },
     {
       "capability": "schema",
@@ -56,7 +56,7 @@
       "source": "Rust HTTP gateway, credentialed APIs, WebSocket RPC at /ws, health/readiness probes, and owner-only metrics.",
       "outcome": "The preview checks only GET /healthz and GET /readyz. Authenticated API calls and WebSocket RPC remain on the source host and are not exposed by this app.",
       "status": "partial",
-      "next_action": "Confirm the gateway address; do not expose authenticated or mutating endpoints from the hosted preview."
+      "next_action": "Use only the public HTTPS address the user supplies; do not expose authenticated or mutating endpoints from the hosted preview."
     },
     {
       "capability": "callbacks",
@@ -91,14 +91,14 @@
       "source": "Deployment files name codex.alazab.com and configure Nginx to forward to the self-hosted gateway.",
       "outcome": "No DNS, reverse-proxy, or production service changes made.",
       "status": "pending",
-      "next_action": "Confirm the service destination before changing any connection or cutover settings."
+      "next_action": "Confirm the user's server address before changing any connection or cutover settings."
     },
     {
       "capability": "verification",
       "source": "Source archive contains frontend, backend, and end-to-end tests but no production credentials or live user exports.",
       "outcome": "The preview build, focused tests, and mocked health-check flow passed. The source server, sign-in, session data, and Codex actions were not live-verified.",
       "status": "pending",
-      "next_action": "A real public health check still needs the gateway host choice; live workspace actions remain outside this hosted preview."
+      "next_action": "A real public health check still needs the user's address; live workspace actions remain outside this hosted preview."
     },
     {
       "capability": "payments",
