@@ -1,0 +1,118 @@
+{
+  "source": "code archive",
+  "project": "az-codex-main",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "SvelteKit browser app plus Rust gateway and Codex app-server processes",
+      "outcome": "A read-only gateway health screen is implemented. The Svelte workspace and Rust execution service were not migrated; the runtime requires local processes and filesystem access outside the hosted app runtime.",
+      "status": "partial_blocked",
+      "next_action": "Keep the original runtime on a self-hosted machine; the user must confirm which public gateway address the preview should check."
+    },
+    {
+      "capability": "schema",
+      "source": "No application database schema or database provider found in the archive.",
+      "outcome": "No database schema to migrate.",
+      "status": "verified_absent",
+      "next_action": "None unless the server-location decision reveals an additional data store."
+    },
+    {
+      "capability": "records",
+      "source": "Codex profiles, sessions, attachments, and runtime state are stored in host filesystem directories; no record export is attached.",
+      "outcome": "Not copied; records remain on the existing host if that service is retained.",
+      "status": "pending",
+      "next_action": "Keep the source host or arrange a safe transfer of its profile and runtime data."
+    },
+    {
+      "capability": "auth identities",
+      "source": "Config-based shared password hashes and signed-cookie sessions; no user identity export is present.",
+      "outcome": "Not migrated; preserve the source gateway's authentication until an identity and host strategy is confirmed.",
+      "status": "pending",
+      "next_action": "Confirm the gateway host and provide user identity exports only if accounts are moving."
+    },
+    {
+      "capability": "authorization",
+      "source": "Server-enforced owner/viewer roles and privileged-action audit logging.",
+      "outcome": "Not migrated; role enforcement depends on the external Rust gateway.",
+      "status": "pending",
+      "next_action": "Retain the gateway or provide a supported server-side authorization boundary."
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "Bundled brand icons and catalog data are in the archive; runtime attachments are stored on the Codex host.",
+      "outcome": "The original favicon was copied; runtime attachments remain on the source host and catalog data is not used by the read-only preview.",
+      "status": "partial",
+      "next_action": "Keep runtime attachment storage with the gateway; transfer any additional app assets only if the feature set is expanded."
+    },
+    {
+      "capability": "external providers",
+      "source": "Local Codex CLI/app-server, Microsoft Foundry, GitHub, Frappe, WhatsApp, Ollama, and MCP integrations.",
+      "outcome": "Provider behavior remains on the original Rust service; the preview performs no provider calls.",
+      "status": "external_dependency",
+      "next_action": "Keep compatible integrations on the source service and verify their configuration after the connection target is confirmed."
+    },
+    {
+      "capability": "public endpoints",
+      "source": "Rust HTTP gateway, credentialed APIs, WebSocket RPC at /ws, health/readiness probes, and owner-only metrics.",
+      "outcome": "The preview checks only GET /healthz and GET /readyz. Authenticated API calls and WebSocket RPC remain on the source host and are not exposed by this app.",
+      "status": "partial",
+      "next_action": "Confirm the gateway address; do not expose authenticated or mutating endpoints from the hosted preview."
+    },
+    {
+      "capability": "callbacks",
+      "source": "Codex and MCP account sign-in flows are initiated through the gateway WebSocket; no dedicated external HTTP callback route was found.",
+      "outcome": "No callback was migrated; the original server flow remains unchanged.",
+      "status": "external_dependency",
+      "next_action": "Keep the existing gateway available for its provider sign-in callbacks."
+    },
+    {
+      "capability": "webhooks",
+      "source": "Outbound Slack and generic webhook notifications are listed in the product documentation.",
+      "outcome": "Notification delivery stays on the source gateway; no inbound webhook receiver was found.",
+      "status": "external_dependency",
+      "next_action": "Verify configured notification providers on the retained gateway."
+    },
+    {
+      "capability": "schedules",
+      "source": "Host systemd health timer plus server-managed queue completion and shutdown behavior.",
+      "outcome": "Host-level automation remains on the source service; nothing was scheduled or changed in this app.",
+      "status": "external_dependency",
+      "next_action": "Keep the source host active or recreate these jobs in an appropriate external runtime."
+    },
+    {
+      "capability": "secrets",
+      "source": "Environment/configuration names include gateway passwords, session secret, Foundry credentials, and provider settings; no real .env was included.",
+      "outcome": "No secret values copied or exposed.",
+      "status": "pending",
+      "next_action": "Keep credentials in the existing provider environment; request secure values only if a new service needs them."
+    },
+    {
+      "capability": "cutover",
+      "source": "Deployment files name codex.alazab.com and configure Nginx to forward to the self-hosted gateway.",
+      "outcome": "No DNS, reverse-proxy, or production service changes made.",
+      "status": "pending",
+      "next_action": "Confirm the service destination before changing any connection or cutover settings."
+    },
+    {
+      "capability": "verification",
+      "source": "Source archive contains frontend, backend, and end-to-end tests but no production credentials or live user exports.",
+      "outcome": "The preview build, focused tests, and mocked health-check flow passed. The source server, sign-in, session data, and Codex actions were not live-verified.",
+      "status": "pending",
+      "next_action": "A real public health check still needs the gateway host choice; live workspace actions remain outside this hosted preview."
+    },
+    {
+      "capability": "payments",
+      "source": "No payment provider, checkout, or subscription integration was found in the app code or deployment docs.",
+      "outcome": "No payment migration required.",
+      "status": "verified_absent",
+      "next_action": "None."
+    },
+    {
+      "capability": "email",
+      "source": "No transactional email provider or email delivery service was found in the app code or deployment docs.",
+      "outcome": "No email service migration required.",
+      "status": "verified_absent",
+      "next_action": "None."
+    }
+  ]
+}

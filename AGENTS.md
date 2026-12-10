@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+
+- Keep external gateway checks in a browser-safe adapter and limit the hosted AZ Codex screen to read-only health probes; Codex process, filesystem, and terminal operations require the separate self-hosted Rust service.
