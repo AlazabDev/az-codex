@@ -62,6 +62,10 @@ function request(token = "test-token", agentId = "local") {
 }
 
 beforeEach(() => {
+  vi.stubEnv("SUPABASE_URL", "https://test.supabase.co");
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-service-key");
+  vi.stubEnv("OPENAI_API_KEY", "");
+  vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "test-public-key");
   vi.stubEnv("LOVABLE_API_KEY", "");
   vi.stubEnv("OLLAMA_BASE_URL", "http://localhost:11434");
   mocks.foundry.mockReturnValue(false);
@@ -113,14 +117,14 @@ describe("chat provider routing", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("streams Ollama without a gateway key, keeps tools and persists messages", async () => {
+  it("streams Ollama without a gateway key, keeps unauthorized workspace tools disabled and persists messages", async () => {
     const response = await post({ request: request() });
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("stream");
     const args = mocks.stream.mock.calls[0]![0];
     expect(args.model.modelId).toBe("qwen:8b");
     expect(args.providerOptions).toEqual({});
-    expect(args.tools).toHaveProperty("marker");
+    expect(args.tools).toBeUndefined();
     expect(args.system).toContain("AzCodex");
     const options = mocks.stream.mock.results[0]!.value.toUIMessageStreamResponse.mock.calls[0]![0];
     await options.onFinish({
@@ -149,13 +153,13 @@ describe("chat provider routing", () => {
       vi.fn().mockResolvedValue(Response.json({ capabilities: ["completion"] })),
     );
     await post({ request: request() });
-    expect(mocks.stream.mock.calls[0]![0].tools).toEqual({});
+    expect(mocks.stream.mock.calls[0]![0].tools).toBeUndefined();
   });
 
   it("fails explicitly for a missing Ollama model instead of switching providers", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 404 })));
     const response = await post({ request: request() });
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(503);
     expect(await response.text()).toContain("غير موجود");
     expect(mocks.stream).not.toHaveBeenCalled();
   });
@@ -167,22 +171,21 @@ describe("chat provider routing", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("preserves the existing GPT gateway model, options and response headers", async () => {
-    vi.stubEnv("LOVABLE_API_KEY", "gateway-key");
+  it("routes OpenAI directly with configured credentials", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
     const req = request("test-token", "cloud");
     req.headers.set("X-Lovable-AIG-Run-ID", "existing-run");
     const response = await post({ request: req });
     expect(await response.text()).toBe("stream");
-    expect(response.headers.get("X-Lovable-AIG-Run-ID")).toBe("existing-run");
     const args = mocks.stream.mock.calls[0]![0];
-    expect(args.model.modelId).toBe("openai/gpt-6-astra");
+    expect(args.model.modelId).toBe("gpt-6-astra");
     expect(args.providerOptions.openai.reasoningEffort).toBe("medium");
     expect(args.abortSignal).toBe(req.signal);
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("still requires the gateway key for existing gateway models", async () => {
-    expect((await post({ request: request("test-token", "cloud") })).status).toBe(500);
+  it("requires OpenAI credentials for direct OpenAI models", async () => {
+    expect((await post({ request: request("test-token", "cloud") })).status).toBe(503);
     expect(mocks.stream).not.toHaveBeenCalled();
   });
 });
