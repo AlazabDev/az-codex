@@ -5,7 +5,7 @@ export function workspaceUserAllowed(userId: string, allowlist: string | undefin
 
 export function workspacePathAllowed(relative: string) {
   const parts = relative.replaceAll("\\", "/").split("/");
-  return !parts.some((part) => part === ".." || part === ".git" || part === ".ssh" || part === "site_config.json" || part === "common_site_config.json" || part === ".env" || part.startsWith(".env.") || /\.(pem|key|p12|pfx)$/i.test(part));
+  return !relative.includes("\0") && !relative.startsWith("/") && !relative.startsWith("\\") && !/^[a-z]:/i.test(relative) && !parts.some((part) => part === ".." || part === ".git" || part === ".ssh" || part === "site_config.json" || part === "common_site_config.json" || part === ".env" || part.startsWith(".env.") || /\.(pem|key|p12|pfx)$/i.test(part));
 }
 
 // Never pass model output to a shell. Each command maps to fixed argv.
@@ -16,5 +16,5 @@ export function workspaceCommand(command: string): { executable: string; args: s
     "git log": { executable: "git", args: ["log", "-10", "--oneline"] },
     "bench version": { executable: "bench", args: ["version"] },
   };
-  return commands[command.trim()];
+  return Object.hasOwn(commands, command.trim()) ? commands[command.trim()] : undefined;
 }

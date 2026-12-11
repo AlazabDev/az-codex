@@ -1,69 +1,77 @@
 import { tool } from "ai";
 import { z } from "zod";
+import { workspaceCommand, workspacePathAllowed, workspaceUserAllowed } from "@/lib/workspace-policy";
 
-// Full-auto tools. Only active on the self-hosted server (BENCH_TOOLS_ENABLED=1).
-const BENCH = process.env["FRAPPE_BENCH_PATH"] ?? "/home/frappe/frappe-bench";
-const CODEX = process.env["CODEX_APP_PATH"] ?? "/home/frappe/az-codex-ts";
-// Irreversible operations stay blocked even in full-auto mode.
-const BLOCKED = /\b(drop-site|reinstall|restore|--force|rm\s+-rf\s+\/|mkfs|shutdown|reboot)\b/i;
-
-export function benchToolsEnabled() {
-  return process.env["BENCH_TOOLS_ENABLED"] === "1";
+export function benchToolsEnabled(userId: string) {
+  return process.env["BENCH_TOOLS_ENABLED"] === "1" &&
+    workspaceUserAllowed(userId, process.env["BENCH_TOOLS_ALLOWED_USERS"]);
 }
 
-async function safePath(rel: string, rootType: "bench" | "codex" = "bench") {
-  const path = await import("node:path");
-  const rootDir = rootType === "bench" ? BENCH : CODEX;
-  const full = path.resolve(rootDir, rel);
-  if (full !== rootDir && !full.startsWith(rootDir + path.sep)) {
-    throw new Error(`المسار خارج المجلد المسموح (${rootType})`);
+export function benchTools(userId: string) {
+  function authorize() {
+    if (!benchToolsEnabled(userId)) throw new Error("Workspace access denied");
   }
-  return full;
-}
-
-export function benchTools() {
+  const workspace = z.enum(["bench", "codex"]).default("bench");
+  async function safePath(relative: string, kind: "bench" | "codex") {
+    authorize();
+    const fs = await import("node:fs/promises");
+    const path = await import("node:path");
+    const configured = process.env[kind === "bench" ? "FRAPPE_BENCH_PATH" : "CODEX_APP_PATH"];
+    if (!configured || !path.isAbsolute(configured)) throw new Error("Workspace not configured");
+    if (!workspacePathAllowed(relative)) throw new Error("Path denied");
+    const root = await fs.realpath(configured);
+    const target = await fs.realpath(path.resolve(root, relative));
+    const rel = path.relative(root, target);
+    if (rel === ".." || rel.startsWith(".." + path.sep) || path.isAbsolute(rel) ||
+        !workspacePathAllowed(rel)) throw new Error("Path outside workspace");
+    return target;
+  }
   return {
     workspace_read_file: tool({
-      description: "اقرأ ملفاً داخل مساحات العمل (frappe-bench أو az-codex-ts).",
-      inputSchema: z.object({ path: z.string(), workspace: z.enum(["bench", "codex"]).default("bench") }),
+      description: "Read a regular non-secret workspace file (bounded output).",
+      inputSchema: z.object({ path: z.string().max(1024), workspace }),
       execute: async ({ path, workspace }) => {
         const fs = await import("node:fs/promises");
-        return (await fs.readFile(await safePath(path, workspace), "utf8")).slice(0, 50_000);
+        const { constants } = await import("node:fs");
+        const handle = await fs.open(await safePath(path, workspace), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+        try {
+          if (!(await handle.stat()).isFile()) throw new Error("Regular file required");
+          const buffer = Buffer.alloc(50000);
+          const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
+          return buffer.subarray(0, bytesRead).toString("utf8");
+        } finally { await handle.close(); }
       },
     }),
     workspace_list: tool({
-      description: "اعرض محتويات مجلد داخل مساحات العمل.",
-      inputSchema: z.object({ path: z.string().default("."), workspace: z.enum(["bench", "codex"]).default("bench") }),
+      description: "List non-secret workspace entries.",
+      inputSchema: z.object({ path: z.string().max(1024).default("."), workspace }),
       execute: async ({ path, workspace }) => {
         const fs = await import("node:fs/promises");
-        return (await fs.readdir(await safePath(path, workspace), { withFileTypes: true })).map((d) => (d.isDirectory() ? d.name + "/" : d.name));
-      },
-    }),
-    workspace_write_file: tool({
-      description: "اكتب/عدّل ملفاً داخل مساحات العمل (يحفظ نسخة .bak قبل التعديل). يتطلب موافقة المستخدم.",
-      inputSchema: z.object({ path: z.string(), content: z.string(), workspace: z.enum(["bench", "codex"]).default("bench") }),
-      needsApproval: true,
-      execute: async ({ path, content, workspace }) => {
-        const fs = await import("node:fs/promises");
-        const full = await safePath(path, workspace);
-        await fs.copyFile(full, `${full}.bak`).catch(() => undefined);
-        await fs.writeFile(full, content, "utf8");
-        return `تم حفظ ${path} في ${workspace}`;
+        return (await fs.readdir(await safePath(path, workspace), { withFileTypes: true }))
+          .filter((entry) => !entry.isSymbolicLink() && workspacePathAllowed(entry.name))
+          .slice(0, 1000).map((entry) => entry.name + (entry.isDirectory() ? "/" : ""));
       },
     }),
     workspace_run: tool({
-      description: "نفّذ أمراً داخل مساحة العمل (مثل bench migrate أو git status). الأوامر المدمرة محظورة. يتطلب موافقة المستخدم.",
-      inputSchema: z.object({ command: z.string().max(500), workspace: z.enum(["bench", "codex"]).default("bench") }),
+      description: "Run an approved read-only diagnostic command, without a shell.",
+      inputSchema: z.object({ command: z.enum(["git status", "git diff", "git log", "bench version"]), workspace }),
       needsApproval: true,
       execute: async ({ command, workspace }) => {
-        if (BLOCKED.test(command)) return "مرفوض: أمر مدمّر لا يُنفذ تلقائياً.";
-        const { exec } = await import("node:child_process");
-        const cwd = workspace === "bench" ? BENCH : CODEX;
-        return await new Promise<string>((resolve) =>
-          exec(command, { cwd, timeout: 300_000, maxBuffer: 2_000_000 }, (err, stdout, stderr) =>
-            resolve(`${err ? `exit ${err.code}\n` : ""}${stdout}${stderr}`.slice(-20_000)),
-          ),
-        );
+        authorize();
+        const spec = workspaceCommand(command);
+        if (!spec) throw new Error("Command denied");
+        const cwd = await safePath(".", workspace);
+        const { execFile } = await import("node:child_process");
+        return await new Promise<string>((resolve, reject) => {
+          execFile(spec.executable, spec.args, {
+            cwd, timeout: 30000, maxBuffer: 200000, shell: false,
+            env: { PATH: process.env["PATH"] ?? "/usr/bin:/bin", HOME: "/nonexistent",
+              GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_OPTIONAL_LOCKS: "0" },
+          }, (error, stdout, stderr) => {
+            if (error) reject(new Error("Diagnostic command failed"));
+            else resolve((stdout + stderr).slice(0, 20000));
+          });
+        });
       },
     }),
   };
