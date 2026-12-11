@@ -1,14 +1,18 @@
-# Migration roadmap
+# Current review
+- [ ] Audit chat and workspace execution boundaries and repair confirmed issues.
+- [ ] Expand multi-agent settings with Foundry targets and per-agent connection checks.
+- [ ] Run regression tests and verify available public flows; report live-service blockers.
 
-- [x] Build an AZ Codex gateway overview with the source brand, theme switch, and read-only health probes.
-- [x] Confirm the user's public HTTPS server address: `https://codex.alazab.com` resolves to `84.13.134.80`.
-- [x] Verify the preview layout, HTTPS input validation, and mocked health/readiness responses.
-- [x] Verify read-only GET requests to `/healthz` and `/readyz`; both returned HTTP 200 from `84.13.134.80`.
-- [ ] If live status should appear in the browser panel, allow the accessible app origin in the gateway's CORS settings; browser reads are currently blocked, and the hosted preview requires a Lovable sign-in unavailable in this project.
-- [x] Record server, account, saved-data, and provider dependencies without claiming the full workspace was migrated.
+# Settings
+- [x] Add account, appearance, and agent settings page.
+- [x] Wire saved agent preferences and real connection check.
+- [x] Verify authenticated settings, persistence, and theme changes.
 
-## Agent workspace expansion
-
-- [ ] Build agent profiles and multi-agent execution with Gemini and DeepSeek through the app's managed AI service.
-- [ ] Configure caller-authenticated MCP tools backed by Supabase and preserve row-level access rules.
-- [ ] Verify provider availability, MCP manifest generation, and which connection steps still require publishing or account setup.
+# Integrations and conversation tools
+- [ ] Expand grounded Git/Frappe knowledge and explain Frappe connection setup.
+- [ ] Repair preview errors and display GitHub with a clearly labeled Alazab example.
+- [ ] Connect per-user GitHub and add repository, file, and commit browsing.
+- [ ] Add authenticated read-only Frappe/ERPNext browsing (waiting for site connection).
+- [ ] Add Arabic conversation summaries and action items through AI Gateway.
+- [ ] Add private conversation attachment upload and download.
+- [ ] Verify authenticated flows and report connection blockers.

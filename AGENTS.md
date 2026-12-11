@@ -7,28 +7,16 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
-
-## What Lovable manages
-
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
-
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-## Project architecture
-
-- Keep external gateway checks in a browser-safe adapter and limit the hosted AZ Codex screen to read-only health probes; Codex process, filesystem, and terminal operations require the separate self-hosted Rust service.
+- Chat streams via `src/routes/api/chat.ts` (server route, verifies bearer token, saves UIMessages to `messages` keyed by thread + sdk_id) — keeps model calls and keys server-side.
+- Threads are read/written from the browser client under RLS (`src/lib/threads.ts`); thread pages live at `/chat/$threadId` under `_authenticated`.
+- Settings live on an authenticated sibling route; non-privileged agent preferences are stored in auth user metadata and validated on the server so chat consistently applies them.
+- Theme preferences use a root provider and browser storage with semantic light/dark tokens so every page shares the chosen appearance.
+- Agent connection checks use an authenticated server function against the existing model; credentials never reach the browser.
+- Curated Git/Frappe reference context is injected into chat independently of user preferences; it distinguishes knowledge from live service access.
+- GitHub browsing uses authenticated server functions and encrypted per-user connector keys; the labeled example is isolated from live data.
+- Frappe setup stores only validated nonsecret display preferences in user metadata; real connection credentials and live reads remain disabled until authorized.
+- Chat uses the Microsoft Foundry agent (Entra client-credentials, `src/lib/ai/foundry.server.ts`) when Azure secrets exist, falling back to the AI Gateway — keeps one chat route for both.
+- Frappe bench tools (`src/lib/ai/bench-tools.server.ts`) run only when the app is self-hosted with BENCH_TOOLS_ENABLED=1; paths are confined to the bench and irreversible commands stay blocked.
+- Database access goes straight through the Supabase client and migrations; no ORM layer.

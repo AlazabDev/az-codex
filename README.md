@@ -1,12 +1,14 @@
-# Project Revival
+# Chat Pro
 
-/skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
+مرحبا اريد انشاء تطبيق دردشه احترافي
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://az-codex.lovable.app
+
 ## Build with Lovable
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/11e39fb3-f29a-4fb0-a702-4542dc2765c7).
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ead7c2cd-d1aa-4102-9077-48a8f8ee31ef).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
@@ -22,3 +24,8 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Ollama
+
+The existing chat supports Ollama alongside Foundry and the current gateway models.
+See [Ollama setup and verification](docs/ollama.md) for server configuration and use.

@@ -23,7 +23,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           connection_key_ciphertext: string
           connector_id: string
@@ -53,14 +52,13 @@ export type Database = {
           name: string
           owner_id: string
           provider: string
-          settings: NonNullable<Json>
+          settings: Json
           slug: string
           target: string
           tools: string[]
           updated_at: string
           version: string | null
         }
-        ComputedFields: never
         Insert: {
           connection_id?: string | null
           created_at?: string
@@ -71,7 +69,7 @@ export type Database = {
           name: string
           owner_id: string
           provider: string
-          settings?: NonNullable<Json>
+          settings?: Json
           slug: string
           target?: string
           tools?: string[]
@@ -88,7 +86,7 @@ export type Database = {
           name?: string
           owner_id?: string
           provider?: string
-          settings?: NonNullable<Json>
+          settings?: Json
           slug?: string
           target?: string
           tools?: string[]
@@ -115,16 +113,15 @@ export type Database = {
       az_agent_tool_bindings: {
         Row: {
           agent_id: string
-          config: NonNullable<Json>
+          config: Json
           created_at: string
           enabled: boolean
           owner_id: string
           tool_id: string
         }
-        ComputedFields: never
         Insert: {
           agent_id: string
-          config?: NonNullable<Json>
+          config?: Json
           created_at?: string
           enabled?: boolean
           owner_id: string
@@ -132,7 +129,7 @@ export type Database = {
         }
         Update: {
           agent_id?: string
-          config?: NonNullable<Json>
+          config?: Json
           created_at?: string
           enabled?: boolean
           owner_id?: string
@@ -161,16 +158,15 @@ export type Database = {
           event_type: string
           id: number
           owner_id: string
-          payload: NonNullable<Json>
+          payload: Json
           run_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
           id?: never
           owner_id: string
-          payload?: NonNullable<Json>
+          payload?: Json
           run_id: string
         }
         Update: {
@@ -178,7 +174,7 @@ export type Database = {
           event_type?: string
           id?: never
           owner_id?: string
-          payload?: NonNullable<Json>
+          payload?: Json
           run_id?: string
         }
         Relationships: [
@@ -198,7 +194,7 @@ export type Database = {
           error_message: string | null
           finished_at: string | null
           id: string
-          metadata: NonNullable<Json>
+          metadata: Json
           model_id: string | null
           owner_id: string
           provider: string
@@ -206,14 +202,13 @@ export type Database = {
           status: string
           thread_id: string
         }
-        ComputedFields: never
         Insert: {
           agent_id?: string | null
           connection_id?: string | null
           error_message?: string | null
           finished_at?: string | null
           id?: string
-          metadata?: NonNullable<Json>
+          metadata?: Json
           model_id?: string | null
           owner_id: string
           provider: string
@@ -227,7 +222,7 @@ export type Database = {
           error_message?: string | null
           finished_at?: string | null
           id?: string
-          metadata?: NonNullable<Json>
+          metadata?: Json
           model_id?: string | null
           owner_id?: string
           provider?: string
@@ -277,11 +272,10 @@ export type Database = {
           id: string
           owner_id: string
           provider: string
-          settings: NonNullable<Json>
+          settings: Json
           slug: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           auth_method?: string
           created_at?: string
@@ -292,7 +286,7 @@ export type Database = {
           id?: string
           owner_id: string
           provider: string
-          settings?: NonNullable<Json>
+          settings?: Json
           slug: string
           updated_at?: string
         }
@@ -306,7 +300,7 @@ export type Database = {
           id?: string
           owner_id?: string
           provider?: string
-          settings?: NonNullable<Json>
+          settings?: Json
           slug?: string
           updated_at?: string
         }
@@ -314,7 +308,7 @@ export type Database = {
       }
       az_provider_models: {
         Row: {
-          capabilities: NonNullable<Json>
+          capabilities: Json
           connection_id: string
           discovered_at: string | null
           display_name: string | null
@@ -323,9 +317,8 @@ export type Database = {
           model_id: string
           owner_id: string
         }
-        ComputedFields: never
         Insert: {
-          capabilities?: NonNullable<Json>
+          capabilities?: Json
           connection_id: string
           discovered_at?: string | null
           display_name?: string | null
@@ -335,7 +328,7 @@ export type Database = {
           owner_id: string
         }
         Update: {
-          capabilities?: NonNullable<Json>
+          capabilities?: Json
           connection_id?: string
           discovered_at?: string | null
           display_name?: string | null
@@ -364,7 +357,6 @@ export type Database = {
           status: string
           tool_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -402,7 +394,7 @@ export type Database = {
       }
       az_tool_registry: {
         Row: {
-          config: NonNullable<Json>
+          config: Json
           created_at: string
           display_name: string
           enabled: boolean
@@ -414,9 +406,8 @@ export type Database = {
           transport: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          config?: NonNullable<Json>
+          config?: Json
           created_at?: string
           display_name: string
           enabled?: boolean
@@ -429,7 +420,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          config?: NonNullable<Json>
+          config?: Json
           created_at?: string
           display_name?: string
           enabled?: boolean
@@ -447,17 +438,16 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          parts: NonNullable<Json>
+          parts: Json
           role: string
           sdk_id: string
           thread_id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          parts?: NonNullable<Json>
+          parts?: Json
           role: string
           sdk_id: string
           thread_id: string
@@ -466,7 +456,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          parts?: NonNullable<Json>
+          parts?: Json
           role?: string
           sdk_id?: string
           thread_id?: string
@@ -500,7 +490,6 @@ export type Database = {
           thread_id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           filename: string
@@ -548,7 +537,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           archived?: boolean
           created_at?: string
